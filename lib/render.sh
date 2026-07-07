@@ -11,11 +11,16 @@
 WV_CONTRACT=1
 : "${WV_RENDER:=text}"
 
-# Escape a string for embedding in a JSON double-quoted value.
+# Escape a string for embedding in a JSON double-quoted value. Handles the
+# control characters that appear in captured stderr (newline/CR/tab) — a raw
+# newline in a value would otherwise emit invalid JSON and break JSONL framing.
 wv_json_escape() {
   local s="$1"
-  s="${s//\\/\\\\}"   # backslash first
-  s="${s//\"/\\\"}"   # then double-quote
+  s="${s//\\/\\\\}"       # backslash first
+  s="${s//\"/\\\"}"       # double-quote
+  s="${s//$'\n'/\\n}"     # newline
+  s="${s//$'\r'/\\r}"     # carriage return
+  s="${s//$'\t'/\\t}"     # tab
   printf '%s' "$s"
 }
 

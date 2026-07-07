@@ -27,6 +27,14 @@ teardown() { wv_teardown_env; }
   [[ "$output" == *'\"C:\\VARA\"'* ]]
 }
 
+@test "json detail with newlines stays valid single-line JSONL" {
+  detail="$(printf 'line one\nline two\ttabbed')"
+  WV_RENDER=json run wv_emit vara 3 7 failed "$detail"
+  [ "${#lines[@]}" -eq 1 ]                 # exactly one physical line
+  [[ "$output" == *'line one\nline two\ttabbed'* ]]
+  [[ "$output" != *$'\n'* ]]              # no raw newline in the emitted object
+}
+
 @test "text render is human-readable and references the label" {
   WV_RENDER=text run wv_emit vara 3 7 done ""
   [[ "$output" == *"[3/7]"* ]]
