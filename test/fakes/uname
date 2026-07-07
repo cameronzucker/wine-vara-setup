@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Fake `uname` for hermetic tests. WV_FAKE_ARCH controls `uname -m`.
+if [ "$1" = "-m" ]; then
+  echo "${WV_FAKE_ARCH:-x86_64}"
+else
+  command uname "$@"
+fi
