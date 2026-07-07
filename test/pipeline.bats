@@ -48,6 +48,12 @@ teardown() { wv_teardown_env; }
   grep -q 'pkexec apt-get install -y wine winetricks' "$WV_FAKE_LOG"
 }
 
+@test "do_deps fails clearly on a system without apt-get" {
+  PATH="/nonexistent-bin" run do_deps
+  [ "$status" -ne 0 ]
+  [[ "$output" == *apt-get* || "$output" == *"package manager"* ]]
+}
+
 @test "do_ocx fails if any regsvr32 registration fails (P1 regression)" {
   wv_fixture prefix vara
   mkdir -p "$(wv_prefix)/drive_c/VARA HF/OCX"

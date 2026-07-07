@@ -2,5 +2,6 @@
 echo "regsvr32 $*" >>"${WV_FAKE_LOG:-/dev/null}"
 pfx="${WINEPREFIX:-$WINE_VARA_PREFIX}"
 mkdir -p "$pfx"
-grep -qi MSWINSCK "$pfx/system.reg" 2>/dev/null || printf '[Software\\Classes\\CLSID]\nMSWINSCK.OCX registered\n' >>"$pfx/system.reg"
+ctrl="${*##*\\}"   # basename after last backslash (e.g. MSSTDFMT.DLL)
+printf '%s registered\n' "$ctrl" >>"$pfx/system.reg"
 exit 0

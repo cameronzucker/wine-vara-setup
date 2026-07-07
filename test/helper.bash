@@ -34,7 +34,7 @@ wv_fixture() {
       prefix) mkdir -p "$p/drive_c/windows/syswow64"; : >"$p/system.reg" ;;
       vara)   mkdir -p "$p/drive_c/VARA HF"; : >"$p/drive_c/VARA HF/VARA.exe" ;;
       vb6)    mkdir -p "$p/drive_c/windows/syswow64"; : >"$p/drive_c/windows/syswow64/msvbvm60.dll" ;;
-      ocx)    mkdir -p "$p"; printf '[Software\\\\Classes\\\\CLSID]\nMSWINSCK.OCX\n' >"$p/system.reg" ;;
+      ocx)    mkdir -p "$p"; printf '[Software\\\\Classes\\\\CLSID]\nMSWINSCK.OCX registered\nMSSTDFMT.DLL registered\n' >"$p/system.reg" ;;
       autostart) mkdir -p "$HOME/.config/systemd/user"; : >"$HOME/.config/systemd/user/wine-vara.service" ;;
       deps)   : ;; # deps are PATH tools (the fakes); already present
     esac
