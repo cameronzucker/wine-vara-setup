@@ -6,6 +6,7 @@
 # Honors WV_AUTOSTART (1 to install the login unit) and WV_INSTALLER (path).
 # Emits the JSONL/text stream; returns 0 iff every required checkpoint is green.
 wv_install() {
+  wv_preflight || return 1   # guard ALL callers (CLI, menu, consumers), not just the CLI
   wv_wineenv
   wv_hello
   local total ok=true index=0 id
@@ -91,12 +92,27 @@ wv_launch() {
   if [ "${1:-}" = "--daemon" ]; then
     echo "$pid" >"$(wv_prefix)/.vara.pid"
   else
-    wv_wait_ports && echo "Listening on 127.0.0.1:8300/8301" || echo "Ports did not come up in time" >&2
+    if wv_wait_ports; then
+      echo "Listening on 127.0.0.1:8300/8301"
+    else
+      echo "Ports did not come up in time" >&2
+      wv_stop_vara "$pid"
+      return 1
+    fi
     wait "$pid" 2>/dev/null || true
   fi
 }
 
+# Stop a daemonized VARA. Validates the recorded PID actually belongs to a
+# wine/VARA process before signalling, so a stale/reused/edited pidfile cannot
+# make us kill an unrelated process the user owns.
 wv_stop() {
-  local pidfile; pidfile="$(wv_prefix)/.vara.pid"
-  [ -f "$pidfile" ] && { wv_stop_vara "$(cat "$pidfile")"; rm -f "$pidfile"; echo "stopped"; } || echo "no daemon pid recorded"
+  local pidfile pid; pidfile="$(wv_prefix)/.vara.pid"
+  if [ ! -f "$pidfile" ]; then echo "no daemon pid recorded"; return 0; fi
+  pid="$(cat "$pidfile")"
+  if [[ "$pid" =~ ^[0-9]+$ ]] && tr '\0' ' ' <"/proc/$pid/cmdline" 2>/dev/null | grep -qiE 'wine|VARA'; then
+    wv_stop_vara "$pid"; rm -f "$pidfile"; echo "stopped"
+  else
+    rm -f "$pidfile"; echo "recorded pid is stale or not a VARA process; not killing" >&2; return 1
+  fi
 }

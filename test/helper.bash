@@ -31,7 +31,7 @@ wv_fixture() {
   local p="$WINE_VARA_PREFIX"
   for what in "$@"; do
     case "$what" in
-      prefix) mkdir -p "$p/drive_c/windows/syswow64" ;;
+      prefix) mkdir -p "$p/drive_c/windows/syswow64"; : >"$p/system.reg" ;;
       vara)   mkdir -p "$p/drive_c/VARA HF"; : >"$p/drive_c/VARA HF/VARA.exe" ;;
       vb6)    mkdir -p "$p/drive_c/windows/syswow64"; : >"$p/drive_c/windows/syswow64/msvbvm60.dll" ;;
       ocx)    mkdir -p "$p"; printf '[Software\\\\Classes\\\\CLSID]\nMSWINSCK.OCX\n' >"$p/system.reg" ;;
