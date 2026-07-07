@@ -1,0 +1,15 @@
+# Never commit the proprietary VARA installer or any WINE prefix
+*.exe
+*.EXE
+*.wine/
+prefix/
+.wine-vara/
+wine-vara/
+
+# Test scratch
+test/tmp/
+*.tmp
+
+# Editor / OS
+.DS_Store
+*.swp
