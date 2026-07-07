@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+echo "pkexec $*" >>"${WV_FAKE_LOG:-/dev/null}"
+# Run the wrapped command so `pkexec apt-get ...` exercises the apt-get fake.
+exec "$@"

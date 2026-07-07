@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "systemctl $*" >>"${WV_FAKE_LOG:-/dev/null}"
+exit 0

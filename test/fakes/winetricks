@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+echo "winetricks $*" >>"${WV_FAKE_LOG:-/dev/null}"
+pfx="${WINEPREFIX:-$WINE_VARA_PREFIX}"
+case "$*" in
+  *vb6run*) mkdir -p "$pfx/drive_c/windows/syswow64"; : >"$pfx/drive_c/windows/syswow64/msvbvm60.dll" ;;
+esac
+exit 0

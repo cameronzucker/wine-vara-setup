@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+echo "nc $*" >>"${WV_FAKE_LOG:-/dev/null}"
+echo "VERSION VARA HF v4.9.0"

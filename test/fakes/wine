@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Fake `wine`: records its invocation and simulates the side effects the real
+# wine would have on the prefix, so a fully-faked install yields a green status.
+echo "wine $*" >>"${WV_FAKE_LOG:-/dev/null}"
+pfx="${WINEPREFIX:-$WINE_VARA_PREFIX}"
+case "$*" in
+  *wineboot*) mkdir -p "$pfx/drive_c/windows/syswow64" ;;
+  *.exe\ /VERYSILENT*|*.exe\ /S*)
+    mkdir -p "$pfx/drive_c/VARA HF/OCX"
+    : >"$pfx/drive_c/VARA HF/VARA.exe"
+    for c in MSCOMCTL.OCX COMDLG32.OCX MSCOMM32.OCX MSWINSCK.OCX MSCHRT20.OCX MSSTDFMT.DLL; do
+      : >"$pfx/drive_c/VARA HF/OCX/$c"
+    done ;;
+  *reg\ add*) : ;;   # DllOverrides tweaks — no-op
+esac
+exit 0

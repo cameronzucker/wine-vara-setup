@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Simulate VARA listening on its two ports.
+echo "State  Recv-Q Send-Q Local Address:Port"
+echo "LISTEN 0      0      127.0.0.1:8300"
+echo "LISTEN 0      0      127.0.0.1:8301"
