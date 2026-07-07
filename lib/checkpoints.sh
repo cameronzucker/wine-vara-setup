@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # lib/checkpoints.sh — the checkpoint pipeline definitions.
 #
 # Each checkpoint <id> has:
@@ -7,6 +8,7 @@
 #
 # Requires lib/env.sh (wv_prefix, wv_wineenv) to be sourced first.
 
+# shellcheck disable=SC2034  # consumed by lib/pipeline.sh after sourcing
 WV_CHECKPOINTS="deps prefix vara vb6 ocx verify autostart"
 
 wv_label() {
@@ -35,7 +37,7 @@ detect_autostart() { [ -e "$HOME/.config/systemd/user/wine-vara.service" ]; }
 
 # Start VARA in the background; echo its PID. Assumes wv_wineenv already run.
 wv_start_vara() {
-  local exe="$(wv_prefix)/drive_c/VARA HF/VARA.exe"
+  local exe; exe="$(wv_prefix)/drive_c/VARA HF/VARA.exe"
   wine "$exe" >/dev/null 2>&1 &
   echo $!
 }
@@ -68,8 +70,9 @@ do_prefix() {
 }
 
 do_vara() {
-  [ -n "${WV_INSTALLER:-}" ] && [ -e "$WV_INSTALLER" ] || {
-    echo "no installer supplied (--installer <path>)" >&2; return 1; }
+  if [ -z "${WV_INSTALLER:-}" ] || [ ! -e "$WV_INSTALLER" ]; then
+    echo "no installer supplied (--installer <path>)" >&2; return 1
+  fi
   wv_wineenv
   wine "$WV_INSTALLER" /VERYSILENT "/DIR=C:\\VARA HF"
 }
@@ -78,7 +81,7 @@ do_vb6() { wv_wineenv; winetricks -q vb6run; }
 
 do_ocx() {
   wv_wineenv
-  local ocx="$(wv_prefix)/drive_c/VARA HF/OCX" sys="$(wv_prefix)/drive_c/windows/syswow64"
+  local ocx sys; ocx="$(wv_prefix)/drive_c/VARA HF/OCX"; sys="$(wv_prefix)/drive_c/windows/syswow64"
   cp "$ocx"/*.OCX "$ocx"/*.DLL "$sys"/ 2>/dev/null || true
   local c
   for c in MSCOMCTL.OCX COMDLG32.OCX MSCOMM32.OCX MSWINSCK.OCX MSCHRT20.OCX MSSTDFMT.DLL; do

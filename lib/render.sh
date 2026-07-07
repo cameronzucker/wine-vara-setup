@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # lib/render.sh — presentation layer over pipeline events.
 #
 # WV_RENDER selects the face: "text" (default, human) or "json" (JSONL, for
@@ -54,7 +55,7 @@ wv_summary() {
     if [ "$ok" = true ]; then
       printf 'VARA HF is set up at %s%s\n' "$prefix" "${ver:+ ($ver)}"
     else
-      printf 'Setup did not complete. Run `wine-vara-setup doctor` for help.\n'
+      printf 'Setup did not complete. Run: wine-vara-setup doctor\n'
     fi
   fi
 }

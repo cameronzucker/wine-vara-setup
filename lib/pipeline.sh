@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # lib/pipeline.sh — the install runner and read-only commands.
 # Requires env.sh, checkpoints.sh, render.sh sourced first.
 
@@ -8,6 +9,7 @@ wv_install() {
   wv_wineenv
   wv_hello
   local total ok=true index=0 id
+  # shellcheck disable=SC2086  # intentional split to count words
   total="$(set -- $WV_CHECKPOINTS; echo $#)"
   for id in $WV_CHECKPOINTS; do
     index=$((index + 1))
@@ -23,7 +25,7 @@ wv_install() {
     fi
 
     if err="$("do_$id" 2>&1 >/dev/null)"; then
-      wv_emit "$id" "$index" "$total" done
+      wv_emit "$id" "$index" "$total" "done"
     else
       wv_emit "$id" "$index" "$total" failed "$err"
       ok=false; break
@@ -49,6 +51,7 @@ wv_vara_version() {
 wv_status() {
   wv_hello
   local total ok=true index=0 id core="deps prefix vara vb6 ocx"
+  # shellcheck disable=SC2086  # intentional split to count words
   total="$(set -- $WV_CHECKPOINTS; echo $#)"
   for id in $WV_CHECKPOINTS; do
     index=$((index + 1))
@@ -56,7 +59,7 @@ wv_status() {
       wv_emit "$id" "$index" "$total" skipped "run-time check only"; continue
     fi
     if "detect_$id"; then
-      wv_emit "$id" "$index" "$total" done
+      wv_emit "$id" "$index" "$total" "done"
     else
       wv_emit "$id" "$index" "$total" failed "not set up"
       case " $core " in *" $id "*) ok=false ;; esac

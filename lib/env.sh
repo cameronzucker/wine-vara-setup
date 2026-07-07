@@ -1,3 +1,4 @@
+# shellcheck shell=bash
 # lib/env.sh — architecture preflight, prefix + WINE environment resolution.
 # Sourced by bin/wine-vara-setup and by tests. No side effects at source time.
 
